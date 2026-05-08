@@ -1,0 +1,47 @@
+{
+    "name": "edrard/googlenamer",
+    "description": "Google disk file manager",
+    "type": "app",
+    "license": "MIT",
+    "keywords": [
+        "vamark",
+        "linux",
+        "google",
+        "disk"
+    ],
+    "authors": [
+        {
+            "name": "Edrard",
+            "email": "demonand@gmail.com"
+        }
+    ],
+    "repositories": [
+        {
+            "type": "git",
+            "url": "https://github.com/Edrard/function.git"
+        },
+        {
+            "type": "git",
+            "url": "https://github.com/Edrard/MyLog.git"
+        },
+        {
+            "type": "git",
+            "url": "https://github.com/Edrard/Variable.git"
+        }
+    ],
+    "require": {
+        "php": ">=8.3.0",
+        "edrard/function": "dev-master",
+        "edrard/mylog": "dev-master",
+        "edrard/variable": "dev-main",
+        "nesbot/carbon": "^2.55",
+        "pear/console_commandline": "^1.2",
+        "google/apiclient": "^2.14",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "Edrard\\Googlenamer\\": "src/Googlenamer/"
+        }
+    }
+}

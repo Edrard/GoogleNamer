@@ -1,0 +1,41 @@
+{
+  "startFolderId": "Start folder ID",
+  "credentialsPath": "credentials.json",
+  "tokenPath": "token.json",
+  "dryRun": true,
+  "prepend": {
+    "Archive": "Archive"
+  },
+  "ignoreFolderIds": [
+    "Id1",
+    "Id2"
+  ],
+  "renameMimeTypes": [
+    "application/vnd.google-apps.document",
+    "application/vnd.google-apps.spreadsheet",
+    "application/vnd.google-apps.presentation",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/msword",
+    "application/vnd.ms-excel",
+    "application/pdf"
+  ],
+  "structure": {
+    "folders": ["Archive", "Audit", "Engineer", "Info", "Network", "Planning"],
+    "files": ["Access .*", "Accounts .*"]
+  },
+  "structureFolderFixes": {
+    "enabled": true,
+    "map": {
+      "planing": "Planning"
+    }
+  },
+  "smtp": {
+    "host": "smtp.example.com",
+    "username": "test@example.com",
+    "password": "pass",
+    "port": 587,
+    "from": "test@example.com"
+  },
+  "adminEmails": ["admin@example.com"]
+}
