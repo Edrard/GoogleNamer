@@ -18,6 +18,7 @@ It helps:
 - Google Drive OAuth (auto refresh)
 - Dry-run mode for safe testing
 - Debug logging support
+- Fatal error email notifications
 
 ---
 
@@ -160,6 +161,7 @@ php bin/run --config=config.json --stdout
 ## Notes
 - Google Drive allows duplicate names - the tool works carefully to avoid structural issues.
 - Folder copying is intentionally not implemented here; use `rclone` for Drive-to-Drive copy operations.
+- Fatal errors (e.g. OAuth token expiration or revoked token) can trigger email notifications if SMTP and adminEmails are configured.
 
 ---
 
@@ -169,6 +171,7 @@ php bin/run --config=config.json --stdout
 ```bash
 php bin/run --config=config.json --stdout
 ```
+**Note:** Fatal error notifications are still sent in dry-run mode.
 
 **For Real Execution:** Set `"dryRun": false` in `config.json` and run:
 ```bash

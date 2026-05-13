@@ -19,6 +19,10 @@ class Application {
     private $lockHandle = null;
     private string $projectRoot;
 
+    private ?string $configPath = null;
+    private ?ConfigDto $config = null;
+    private ?EmailNotifier $emailNotifier = null;
+
     public function __construct(string $projectRoot) {
         $this->projectRoot = $projectRoot;
     }
@@ -28,12 +32,14 @@ class Application {
             $this->acquireLock();
 
             $options = $this->parseArguments();
+            $this->configPath = $options->options['config'] ?? null;
             $this->initLogger($options);
 
-            $config = $this->loadConfig($options);
-            $services = $this->buildServices($config);
+            $this->config = $this->loadConfig($options);
+            $services = $this->buildServices($this->config);
+            $this->emailNotifier = $services['email'];
 
-            $result = $this->process($services, $config);
+            $result = $this->process($services, $this->config);
 
             $this->printSummary($result);
         } catch (Throwable $e) {
@@ -244,6 +250,29 @@ private function handleFatalError(Throwable $e): void
 
     if (!$logged) {
         fwrite(STDERR, $msg . PHP_EOL);
+    }
+
+    if ($this->emailNotifier !== null && $this->config !== null) {
+        try {
+            $context = [];
+            if ($this->configPath !== null) {
+                $context['Config Path'] = $this->configPath;
+            }
+            $context['Dry Run'] = $this->config->dryRun ? 'YES' : 'NO';
+
+            $this->emailNotifier->notifyFatalError($e, $context);
+        } catch (\Throwable $notifyError) {
+            $notifyMsg = "FATAL ERROR EMAIL NOTIFICATION FAILED: " . $notifyError->getMessage();
+            if ($logged) {
+                try {
+                    MyLog::error($notifyMsg);
+                } catch (\Throwable $ignore) {
+                    fwrite(STDERR, $notifyMsg . PHP_EOL);
+                }
+            } else {
+                fwrite(STDERR, $notifyMsg . PHP_EOL);
+            }
+        }
     }
 
     exit(1);

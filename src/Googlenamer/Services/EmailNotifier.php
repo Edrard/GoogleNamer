@@ -113,4 +113,58 @@ class EmailNotifier {
             MyLog::error("Message could not be sent. Mailer Error: " . $e->getMessage());
         }
     }
+
+    public function notifyFatalError(\Throwable $e, array $context = []): void {
+        if (empty($this->adminEmails) || empty($this->smtpConfig)) {
+            return;
+        }
+
+        $date = date('Y-m-d H:i:s');
+        $exceptionClass = get_class($e);
+        $exceptionMsg = htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+        $trace = htmlspecialchars($e->getTraceAsString(), ENT_QUOTES, 'UTF-8');
+        
+        $body = "<h2>GoogleNamer Fatal Error</h2>";
+        $body .= "<p><strong>Time:</strong> {$date}</p>";
+        $body .= "<p><strong>Exception:</strong> {$exceptionClass}</p>";
+        $body .= "<p><strong>Message:</strong> {$exceptionMsg}</p>";
+        
+        if (!empty($context)) {
+            $body .= "<h3>Context</h3><ul>";
+            foreach ($context as $key => $val) {
+                $safeKey = htmlspecialchars((string)$key, ENT_QUOTES, 'UTF-8');
+                $safeVal = htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8');
+                $body .= "<li><strong>{$safeKey}:</strong> {$safeVal}</li>";
+            }
+            $body .= "</ul>";
+        }
+        
+        $body .= "<h3>Stack Trace</h3><pre>{$trace}</pre>";
+
+        $mail = new PHPMailer(true);
+        try {
+            $mail->isSMTP();
+            $mail->Host       = $this->smtpConfig['host'] ?? '';
+            $mail->SMTPAuth   = true;
+            $mail->Username   = $this->smtpConfig['username'] ?? '';
+            $mail->Password   = $this->smtpConfig['password'] ?? '';
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+            $mail->Port       = $this->smtpConfig['port'] ?? 587;
+
+            $mail->setFrom($this->smtpConfig['from'] ?? 'noreply@example.com', 'Google Drive Namer');
+            foreach ($this->adminEmails as $email) {
+                $mail->addAddress($email);
+            }
+
+            $mail->isHTML(true);
+            $mail->Subject = 'GoogleNamer fatal error';
+            $mail->Body    = $body;
+            $mail->AltBody = strip_tags(str_replace(['<ul>', '<li>', '</ul>', '<hr />', '<pre>', '</pre>'], ["\n\n", "- ", "", "\n---\n", "\n", "\n"], $body));
+
+            $mail->send();
+            MyLog::info("Fatal error email notification sent.");
+        } catch (\Throwable $sendError) {
+            MyLog::error("Fatal error email notification failed: " . $sendError->getMessage());
+        }
+    }
 }
